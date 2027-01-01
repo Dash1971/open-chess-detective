@@ -1,0 +1,13 @@
+check,assisted,sides,eligible,flagged,events,overlap
+engine_like,0,603,603,175,220,0
+engine_like,1,407,407,275,573,520
+hard_finds,0,603,603,4,4,0
+hard_finds,1,407,407,24,24,23
+slow,0,603,578,24,27,0
+slow,1,407,401,15,15,9
+snap,0,603,35,3,3,0
+snap,1,407,111,9,9,8
+variance,0,603,546,2,2,0
+variance,1,407,391,0,0,0
+scrambles,0,603,34,12,14,0
+scrambles,1,407,33,15,16,13

@@ -1,0 +1,9 @@
+mode,band,negative,positive
+moves,0-4,3,34
+moves,5-49,38,187
+moves,50-89,81,85
+moves,90-100,481,101
+timed,0-4,3,18
+timed,5-49,39,212
+timed,50-89,71,80
+timed,90-100,490,97

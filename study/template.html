@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open Chess Detective · Reading a game</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ee;color:#18384a;font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:964px;margin:26px auto;padding:0 14px}article{background:white;border:1px solid #d6dedb;border-radius:18px;margin-bottom:24px;padding:38px 48px;display:flex;flex-direction:column}
+header,footer,.row,.toolbar,.key{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}header,footer,.eyebrow{text-transform:uppercase;letter-spacing:.115em;font-size:11px;font-weight:750}
+header{color:#08756a;border-bottom:1px solid #c9d8d5;padding-bottom:14px}header b{display:flex;align-items:center;gap:10px}header b:before{content:"";background:conic-gradient(#11796b 25%,#b8e0ce 0 50%,#11796b 0 75%,#b8e0ce 0);height:18px;width:18px;display:inline-block;border-radius:3px}
+footer{margin-top:auto;padding-top:17px;border-top:1px solid #d4dfdb;color:#47606b;letter-spacing:.055em;font-size:10px}
+h1,h2{font:normal clamp(38px,5.8vw,62px)/1.04 Georgia,serif;letter-spacing:-.042em;margin:22px 0 12px}h2{font-size:clamp(34px,5.1vw,53px)}h3{font-size:18px;margin:0}em,a{color:#087568}p{margin:0 0 15px}.lead{font-size:19px;line-height:1.46}.small,small{font-size:13px;line-height:1.42;color:#466373}.row b{font-size:16px}
+button,.file{font:inherit;cursor:pointer;letter-spacing:0;border:1px solid #bbcfc9;color:inherit;background:#fff;border-radius:7px;padding:6px 12px;font-weight:600;font-size:13px}button:hover,.file:hover{background:#eef7f4}button:focus-visible,.file:focus-within,input:focus-visible{outline:3px solid #cc7839;outline-offset:3px}
+.file input{width:1px;height:1px;position:absolute;opacity:0}.toolbar{margin:4px 0 10px}.toolbar span{margin-right:auto}
+.players,.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.players button{font-size:16px;text-align:left;display:grid;grid-template-columns:1fr auto;align-items:center;padding:12px 17px;border-radius:12px}
+.players strong{font:normal 34px Georgia,serif}.players small{font-weight:400}.players button[aria-pressed=true]{background:#173b4a;color:white;border-color:#173b4a}.players button[aria-pressed=true] small{color:#c6ddd9}.track{height:5px;background:#dde8e5;border-radius:8px;grid-column:1/-1;margin:8px 0 2px}.track div{height:100%;border-radius:8px;background:#149987}.players button[aria-pressed=true] .track div{background:#64dec1}
+.focus{display:grid;grid-template-columns:minmax(180px, .92fr) 1.5fr;gap:24px;margin-top:18px;align-items:center}.board svg,figure svg{display:block;width:100%;height:auto}.board{border-radius:8px;overflow:hidden;background:#e7ece3}.data .row{padding:7px 0;font-size:14px}.data .row+.row{border-top:1px solid #dce5e2}.data h3{font:normal 32px Georgia,serif}.data p{margin:8px 0 0}.range{height:7px;background:#e6ecea;position:relative;border-radius:4px;margin:5px 0 9px}.range i{position:absolute;height:100%;background:#82c6b6;border-radius:4px}.range b{position:absolute;top:-5px;height:17px;width:3px;background:#ae4a22}.pane{background:#eef5f2;border-radius:12px;padding:15px 19px;margin:15px 0}
+.eyebrow{color:#24685e}#bars{display:flex;height:78px;align-items:end;gap:2px;margin:6px 0 8px}#bars button{border:none;flex:1;height:100%;display:flex;align-items:end;justify-content:center;min-width:0;padding:0;border-radius:0;background:transparent}#bars i{display:block;width:100%;max-width:21px;background:#4a978c;border-radius:3px 3px 0 0}#bars button[aria-pressed=true]{box-shadow:0 3px #9f3d15;background:#ffe4cc}#bars button[aria-pressed=true] i{background:#b75120}
+#seek{width:100%;margin:8px 0;accent-color:#14776c}.key{font-size:12px;color:#496471}.band{background:#173b4a;color:#f9fbf8;border-radius:12px;padding:20px 24px;margin:6px 0 18px}.band em{color:#7fe0c6}.band p:last-child,.pane p:last-child{margin-bottom:0}
+.check{display:grid;grid-template-columns:44px 1fr auto;gap:13px;align-items:center;border-top:1px solid #dce5e2;padding:12px 0}.check .number{width:38px;height:38px;color:#11685e;background:#e5f2ed;border-radius:50%;display:grid;place-items:center;font-weight:700}.check .small{margin:2px 0}.check button:disabled{border:0;cursor:default;color:#53717a;background:transparent}.check button:not(:disabled){color:#a0451d;background:#fff2e6}.links{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}figure{margin:14px 0 19px}figcaption{font-size:13px;color:#486571;margin-top:8px}.callout{padding:13px 17px;border-left:3px solid #138071;background:#eff6f4;margin:4px 0 20px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0 17px}td,th{text-align:right;padding:9px 6px;border-bottom:1px solid #dce5e2}td:first-child,th:first-child{text-align:left}th{color:#41636e;font-size:13px}.big{font:normal 44px Georgia,serif;letter-spacing:-.04em;color:#0e7166}
+#status{color:#983812;font-size:14px}#status:empty{display:none}#example{margin:0 0 8px}#context{margin:8px 0 16px}.cols .pane{margin:0 0 18px}
+@media(max-width:660px){main{padding:0;margin:0}article{padding:22px 16px;border-radius:0;margin-bottom:12px}header,footer{letter-spacing:.03em;font-size:10px}.focus,.cols{grid-template-columns:1fr}.focus{gap:10px}.board{max-width:300px;width:100%;margin:auto}.players button{padding:9px;display:block;font-size:14px}.players strong{display:block}.players small{font-size:11px}.pane{padding:11px}.check{grid-template-columns:30px 1fr;gap:6px}.check .number{width:26px;height:26px;font-size:12px}.check button{grid-column:2;justify-self:start}.lead{font-size:17px}td,th{font-size:12px;padding:7px 3px}#bars{gap:1px}}
+@page{size:A4;margin:0}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:white;font-size:15px}main{margin:0;padding:0;width:100%;max-width:none}article{width:210mm;height:296mm;border:0;margin:0;padding:12mm 13mm;break-after:page}article:last-child{break-after:auto}h1{font-size:52px}h2{font-size:45px}.lead{font-size:17px}.interactive,#seek,.file{display:none!important}.focus{grid-template-columns:260px 1fr}button{cursor:default}.check{padding:10px 0}.check button{border:0}a{color:inherit;text-decoration:none}}
+</style></head><body>
+<main>
+<article id="review">
+<header><b>Open Chess Detective</b><span>Score study &nbsp; / &nbsp; 01</span></header>
+<h1>How human was <em>that move?</em></h1>
+<p class="lead">A perfect reply can be obvious. A rare sacrifice can be sound. Compare what Stockfish recommends, what Maia expects and how much time the player took.</p>
+<div class="toolbar"><span id="example" class="small"></span><label class="file">Open review JSON<input type="file" id="open" accept=".json,application/json"></label><button class="interactive" id="reset">Example</button></div>
+<p role="status" id="status"></p>
+<div class="players" id="players"></div>
+<div class="focus"><div id="board" class="board"></div><div class="data" id="detail" aria-live="polite"></div></div>
+<div class="pane"><div class="row"><span class="eyebrow" id="timeline"></span><div class="interactive"><button id="previous" aria-label="Previous reviewed move">←</button> <button id="next" aria-label="Next reviewed move">→</button></div></div>
+<div id="bars"></div><input type="range" id="seek" min="0" value="0" aria-label="Reviewed decision"><div class="key"><span id="first"></span><span>Taller bar = more unusual strength</span><span id="last"></span></div></div>
+<p class="small" id="context"></p>
+<footer><span>Position before the move · Pieces by C. Burnett</span><a href="#checks">Explore six checks ↓</a></footer>
+</article>
+<article id="checks">
+<header><b>Open Chess Detective</b><span>Evidence &nbsp; / &nbsp; 02</span></header>
+<h2>What caught <em>our attention?</em></h2>
+<p class="lead" id="checktitle"></p><p class="small interactive">Select a finding to see the moves behind it.</p>
+<div id="list"></div>
+<div class="pane" id="events"></div>
+<p class="small">A dash means there was no eligible opportunity or the relevant information was missing. Checks can overlap. A hard find also counts as an engine-like move. Only the first two checks enter the headline score.</p>
+<footer><a href="#review">↑ Return to the board</a><span>Stockfish 18 · Maia3 79M · Tempo v1</span></footer>
+</article>
+@@PAGES@@
+</main>
+<script>
+const sample=@@GAME@@, pieces=@@PIECES@@;
+@@SCRIPT@@
+</script></body></html>

@@ -28,8 +28,8 @@ def index(move, white):
 
 
 class Networks:
-    def __init__(self, root, device):
-        for file in ('models.py', 'model_registry.py', 'maia.pt', 'ponder.pt'):
+    def __init__(self, root, device, *, policy_only=False):
+        for file in ('models.py', 'model_registry.py', 'maia.pt'):
             verify(root / file)
         import models
         import model_registry
@@ -50,6 +50,9 @@ class Networks:
 
         self.device = device
         self.maia = load("79m", "maia.pt")
+        if policy_only:
+            return
+        verify(root / 'ponder.pt')
         self.ponder = load("23m-ponder", "ponder.pt")
         self.output = []
         self.ponder.fc_ponder.register_forward_hook(lambda m, x, y: self.output.append(y))

@@ -1,5 +1,8 @@
 # Reproduce the five-way comparison
 
+For the 0–100 prototype, use these input pins and the separate
+[score instructions](score/README.md).
+
 Use an empty scratch directory outside the checkout. Allow about 3 GB for
 dependencies, weights and intermediate files. The reference run used Python
 3.12.13 on an Apple M4, PyTorch MPS float32, batches of 64 and four CPU threads.
@@ -64,7 +67,8 @@ CSVs belong in version control. Discard the scratch directory after comparison.
   and the [controlled tournament data](https://huggingface.co/datasets/artemlepin/chess-fraud)
   under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We reconstructed
   boards, selected moves, scored predictions and aggregated by game side. Stockfish
-  choices and centipawn losses come directly from that release.
+  choices and centipawn losses in the first two studies come directly from
+  that release. The score prototype runs fresh searches with Stockfish 18.
 * [Open Human Timing](https://github.com/Dash1971/open-human-timing/tree/a46bbb13553588ed773b95ad7753d95ec8152a51)
   supplies the Tempo v1 table and sampler. The encoding follows
   [Mute Chess](https://github.com/Dash1971/mute-chess/blob/d74d4c48ec879e4a9761132ffddafa4f2b044f88/lila-adapter/maia_worker.py)
@@ -72,8 +76,9 @@ CSVs belong in version control. Discard the scratch directory after comparison.
 * [Maia3 model implementation](https://github.com/daniel-monroe/maia3/tree/95c0985aacb62bcaeedc30c3a9bbddfb43f91dd0),
   [79M policy](https://huggingface.co/UofTCSSLab/Maia3-79M) and
   [23M Ponder](https://huggingface.co/UofTCSSLab/Maia3-23M-ponder) remain external.
-  The project license applies to our code. No external model weights or game
-  records are redistributed.
+  The project license applies to our code. No external model weights or ChessFraud
+  game records are redistributed. See [example credits](study/README.md#credits)
+  for the public Lichess game.
 
 ## Selective assistance follow-up
 

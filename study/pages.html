@@ -1,0 +1,35 @@
+<article>
+<header><b>Open Chess Detective</b><span>Controlled study &nbsp; / &nbsp; 03</span></header>
+<h2>Which clues <em>stood out?</em></h2>
+<p class="lead">In two five-minute tournaments, 49 people played 505 games with a tool that logged engine hints. We reviewed both sides, holding each player out of training in turn.</p>
+<figure>@@CHECKS@@<figcaption>ChessFraud · 603 performances labeled unassisted, 407 labeled assisted. Each rate uses the entire group, including sides that never encountered a relevant position. Checks overlap.</figcaption></figure>
+<div class="cols">
+<div class="pane"><div class="eyebrow">Rare and decisive</div><div class="big">23 of 24</div><p>Hard finds in the assisted group coincided with a labeled move 23 times in 24. Four unassisted performances also had a hard find.</p></div>
+<div class="pane"><div class="eyebrow">A weak clue on its own</div><div class="big">24 of 603</div><p>Unassisted performances included a slow reply almost as often as assisted ones. A long pause has many explanations.</p></div>
+</div>
+<p class="callout">We kept the clock as context. When we let timing affect the score, detections in the lowest band fell from 34 to 18 at the same three false alarms.</p>
+<footer><span>28,060 eligible decisions</span><span>5+0 blitz · player holdouts</span></footer>
+</article>
+<article>
+<header><b>Open Chess Detective</b><span>Reading the scale &nbsp; / &nbsp; 04</span></header>
+<h2>What can <em>one game</em> tell us?</h2>
+<p class="lead">The score measures how unusual the evidence looks against a reference group. More typical play scores higher. A 90 does not mean a 90% chance of fair play.</p>
+<div class="band"><h3>How the scale works</h3><p>Imagine drawing ten unassisted reference performances at random. How often would at least one look as unusual as this one? Evidence at the 90th percentile scores <em>65</em>. At the 99th percentile it scores <em>10</em>. Rounding can give <em>100</em> to very different games.</p></div>
+<h3>Where the two groups landed</h3>
+<table><thead><tr><th>Score</th><th>Unassisted</th><th>Assisted</th></tr></thead><tbody>
+<tr><td>0–4</td><td>3</td><td>34</td></tr>
+<tr><td>5–49</td><td>38</td><td>187</td></tr>
+<tr><td>50–89</td><td>81</td><td>85</td></tr>
+<tr><td>90–100</td><td>481</td><td>101</td></tr>
+</tbody></table>
+<p>The lowest band caught <strong>34 of 407</strong> assisted performances. It missed all 29 with only one to three labeled moves. At the other end, 101 assisted performances scored at least 90.</p>
+<h3>Three clocks outside the tournament</h3>
+<p class="small">We also ran the frozen model on 288 Lichess games from Open Human Timing. These records have no assistance labels. Short games can leave a side unscored.</p>
+<table><thead><tr><th>Time control</th><th>Scored sides</th><th>Scored 100</th><th>Scored 0–4</th></tr></thead><tbody>
+<tr><td>3+2</td><td>161 / 192</td><td>114</td><td>0</td></tr>
+<tr><td>5+0</td><td>164 / 192</td><td>126</td><td>0</td></tr>
+<tr><td>15+10</td><td>144 / 192</td><td>81</td><td>1</td></tr>
+</tbody></table>
+<p class="callout"><strong>Read the moves behind the number.</strong> The score compresses too many games at 100. And three false alarms in 603 observations cannot establish a sub-1% rate in everyday play.</p>
+<footer><span>Research prototype · AGPL-3.0-only</span><a href="https://github.com/Dash1971/open-chess-detective/tree/main/score">Methods &amp; data ↗</a></footer>
+</article>
