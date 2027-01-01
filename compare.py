@@ -29,7 +29,7 @@ def folds(player, opponent):
 def predict(x, y, player, opponent):
     scores = np.full(len(y), np.nan)
     for train, test in folds(player, opponent):
-        pipeline = make_pipeline(StandardScaler(), LogisticRegression(C=1., max_iter=2000))
+        pipeline = make_pipeline(StandardScaler(), LogisticRegression(alpha=1., max_iter=2000))
         pipeline.fit(x[train], y[train])
         scores[test] = pipeline.decision_function(x[test])
     assert np.isfinite(scores).all()

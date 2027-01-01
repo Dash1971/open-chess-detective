@@ -1,0 +1,6 @@
+model,reference,delta,low,high
+maia,stockfish,0.086488,0.058419,0.114088
+clocks,maia,0.001173,-0.007455,0.00943
+tempo,clocks,-0.007045,-0.015661,0.000554
+ponder,clocks,-0.006495,-0.013923,0.000472
+tempo,ponder,-0.00055,-0.009453,0.008318
