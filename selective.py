@@ -13,7 +13,7 @@ from sklearn.preprocessing import StandardScaler
 from compare import bootstrap, write
 from selective_features import read_sample
 
-MODELS = ('maia', 'position', 'change', 'personal')
+MODELS = ('maia', 'position', 'change', 'personal', 'sparse_fit')
 TARGETS = {'inner_005': .005, 'inner_009': .009}
 
 
@@ -35,6 +35,10 @@ def training_mask(d, pool, held):
     return pool & ~np.isin(d.player, held) & ~np.isin(d.opponent, held)
 
 
+def sparse_training(d, train):
+    return train & ~(d.positive & (d.count > 10))
+
+
 def estimate(d, pool, held):
     # 'pool' already excludes outer test games for inner-fold predictions.
     train = training_mask(d, pool, held)
@@ -43,14 +47,16 @@ def estimate(d, pool, held):
     test_delta, history = profiles(d, pool)
     fit_delta[test] = test_delta[test]
     x = d.base
+    position = np.column_stack((x, d.position))
+    change = np.column_stack((position, d.change))
+    personal = np.column_stack((change, fit_delta))
     scores = []
-    for extra in (None, d.position, d.change, fit_delta):
-        if extra is not None:
-            x = np.column_stack((x, extra))
+    for name, design in zip(MODELS, (x, position, change, personal, change), strict=True):
+        fit = sparse_training(d, train) if name == 'sparse_fit' else train
         model = make_pipeline(StandardScaler(), LogisticRegression(alpha=1., max_iter=2000))
-        model.fit(x[train], d.positive[train])
-        scores.append(model.decision_function(x[test]))
-    scores[-1] = np.where(history[test], scores[-1], scores[-2])
+        model.fit(design[fit], d.positive[fit])
+        scores.append(model.decision_function(design[test]))
+    scores[3] = np.where(history[test], scores[3], scores[2])
     return test, np.column_stack(scores)
 
 
@@ -116,7 +122,8 @@ def run(d, out):
             columns = dict(zip(MODELS, scores[mask].T))
             boot = bootstrap(y, columns, d.player[mask])
             for i, name in enumerate(MODELS):
-                ref = MODELS[max(0, i-1)]
+                previous = MODELS.index('change') if name == 'sparse_fit' else max(0, i-1)
+                ref = MODELS[previous]
                 difference = boot[name] - boot[ref]
                 low, high = np.quantile(difference, [.025, .975])
                 auc = roc_auc_score(y, columns[name])
@@ -125,12 +132,13 @@ def run(d, out):
                 for rule, choices in flags.items():
                     hit = choices[:, i]
                     points.append(dict(group=group, rule=rule, model=name, **counts(d, mask, hit)))
-                    for j in sorted({0, i-1}):
-                        if j < 0 or i == j:
+                    for j in sorted({0, previous}):
+                        if i == j:
                             continue
                         pair = dict(group=group, rule=rule, model=name, reference=MODELS[j])
                         old = choices[:, j]
                         for key, subset in [('positive', d.positive), ('sparse', d.positive & (d.count <= 3)),
+                                            ('moderate', d.positive & (d.count >= 4) & (d.count <= 10)),
                                             ('negative', ~d.positive)]:
                             pair[key + '_added'] = sum(mask & subset & hit & ~old)
                             pair[key + '_removed'] = sum(mask & subset & old & ~hit)

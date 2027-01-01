@@ -8,7 +8,17 @@ additional improvement in overall ranking from modeling how long people think.
 
 [Study plan](PLAN.md) · [Methods](METHODS.md) · [Reproduce](REPRODUCE.md) · [AGPL-3.0-only](LICENSE)
 
-## Five approaches on the same games
+## Follow-up · selective assistance
+
+[Read the second study](SELECTIVE.md). With cutoffs learned from other players,
+position likelihoods and scans for changes in play raised detection from
+16 to 35 of 407 assisted performances. False alarms fell from six to five
+among 603 negatives. All 35 detections involved at least 11 labeled moves.
+Personal history and separate training on lighter assistance did not improve
+detection of sparse cases. The observed false-positive rate was below 1%
+overall, with material uncertainty across players.
+
+## First study · five approaches on the same games
 
 We analyzed 505 controlled 5+0 games played by 49 people. We scored White and
 Black separately, giving 407 performances labeled assisted and 603 labeled

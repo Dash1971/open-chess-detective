@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from selective import cutoff, estimate, profiles, training_mask, upper_bound
+from selective import cutoff, estimate, profiles, sparse_training, training_mask, upper_bound
 from selective_features import choice_ratio, scan
 
 
@@ -47,7 +47,7 @@ class SelectiveTests(unittest.TestCase):
         player, opponent, event = np.array(games).T
         n = len(games)
         d = SimpleNamespace(player=player, opponent=opponent, event=event,
-                            positive=rng.random(n) < .4, base=rng.normal(size=(n, 3)),
+                            positive=rng.random(n) < .4, count=rng.integers(1, 17, n), base=rng.normal(size=(n, 3)),
                             position=rng.normal(size=(n, 2)), change=rng.normal(size=(n, 2)),
                             style=rng.normal(size=(n, 2)))
         pool = np.ones(n, bool)
@@ -59,6 +59,12 @@ class SelectiveTests(unittest.TestCase):
         np.testing.assert_allclose(after, before)
         cold = event[test] == 4
         np.testing.assert_array_equal(after[cold, 2], after[cold, 3])
+
+    def test_sparse_fit_only_drops_frequent_training_positives(self):
+        d = SimpleNamespace(positive=np.array([False, True, True, True, True]),
+                            count=np.array([15, 3, 10, 11, 1]))
+        fit = sparse_training(d, np.array([True, True, True, True, False]))
+        self.assertEqual(fit.tolist(), [True, True, True, False, False])
 
     def test_cutoff_strict_with_integer_and_tied_budgets(self):
         for n in (200, 603, 600):

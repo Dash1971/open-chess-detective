@@ -5,8 +5,9 @@
 This follow-up reuses the same 505 games and game labels. We have already seen
 the first study's results, so this experiment cannot provide independent
 validation. All 49 focal players are tested on games excluded from supervised
-training. One observation is one side of a game. We use the assisted-move
-count only for evaluation. Few labeled moves are a proxy for sparse help.
+training. One observation is one side of a game. The four planned models use assisted-move counts only for evaluation.
+The [post hoc fit](SPARSE_PLAN.md) additionally uses them to restrict training
+positives. This restriction applies inside both levels of cross-validation. Few labeled moves are a proxy for sparse help.
 The dataset cannot tell us why a player chose those particular moments.
 
 ## What changed

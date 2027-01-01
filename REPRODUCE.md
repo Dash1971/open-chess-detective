@@ -88,7 +88,7 @@ diff -ru selective-results "$T/second"
 The follow-up reuses all 28,060 eligible decisions. It adds depth 1 and 9
 Stockfish choices from the released data. It uses Tempo v1 for time residuals.
 Ponder is present in the shared extraction but does not enter these detectors.
-See [methods](SELECTIVE_METHODS.md) for the four model definitions and calibration.
+See [methods](SELECTIVE_METHODS.md) for the four model definitions and calibration. The separate `sparse_fit` row uses the [post hoc training restriction](SPARSE_PLAN.md) and compares with Change.
 
 * `detection.csv` contains counts by assistance level, false alarms and recall.
   `sparse_visible` requires at least one labeled move among scored decisions.
