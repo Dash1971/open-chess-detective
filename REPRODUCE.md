@@ -74,3 +74,29 @@ CSVs belong in version control. Discard the scratch directory after comparison.
   [23M Ponder](https://huggingface.co/UofTCSSLab/Maia3-23M-ponder) remain external.
   The project license applies to our code. No external model weights or game
   records are redistributed.
+
+## Selective assistance follow-up
+
+Use the same environment, verified inputs, tests and `extract.py` output.
+Run from the checkout before deleting the scratch directory.
+
+```sh
+python selective.py "$T" "$T/second"
+diff -ru selective-results "$T/second"
+```
+
+The follow-up reuses all 28,060 eligible decisions. It adds depth 1 and 9
+Stockfish choices from the released data. It uses Tempo v1 for time residuals.
+Ponder is present in the shared extraction but does not enter these detectors.
+See [methods](SELECTIVE_METHODS.md) for the four model definitions and calibration.
+
+* `detection.csv` contains counts by assistance level, false alarms and recall.
+  `sparse_visible` requires at least one labeled move among scored decisions.
+* `paired.csv` counts added and lost detections and false positives on the same
+  cases relative to the preceding method and the original Maia model.
+* `ranking.csv` contains held-out ROC AUC and paired differences.
+
+`all` is primary. `consistent` omits five disputed labels. The suffix `_history`
+restricts reporting to performances with cross-event history. Inner rules
+`inner_005` and `inner_009` target 0.5% and 0.9% respectively. The
+`retrospective` rule uses the evaluated labels to describe the ROC curve.

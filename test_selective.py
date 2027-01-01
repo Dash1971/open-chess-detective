@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from selective import cutoff, profiles, training_mask, upper_bound
+from selective import cutoff, estimate, profiles, training_mask, upper_bound
 from selective_features import choice_ratio, scan
 
 
@@ -39,6 +39,26 @@ class SelectiveTests(unittest.TestCase):
         inner = training_mask(d, train, [2])
         self.assertFalse(profiles(d, inner)[1].any())
         self.assertFalse(inner[1] or inner[6] or inner[0])
+
+    def test_held_labels_and_reverse_sides_do_not_change_scores(self):
+        rng = np.random.default_rng(41)
+        games = [(a, b, t) for a in range(8) for b in range(8)
+                 if a != b for t in (4, 5)]
+        player, opponent, event = np.array(games).T
+        n = len(games)
+        d = SimpleNamespace(player=player, opponent=opponent, event=event,
+                            positive=rng.random(n) < .4, base=rng.normal(size=(n, 3)),
+                            position=rng.normal(size=(n, 2)), change=rng.normal(size=(n, 2)),
+                            style=rng.normal(size=(n, 2)))
+        pool = np.ones(n, bool)
+        test, before = estimate(d, pool, [0])
+        d.positive[test | (opponent == 0)] ^= True
+        for values in (d.base, d.position, d.change, d.style):
+            values[opponent == 0] += 1000
+        after = estimate(d, pool, [0])[1]
+        np.testing.assert_allclose(after, before)
+        cold = event[test] == 4
+        np.testing.assert_array_equal(after[cold, 2], after[cold, 3])
 
     def test_cutoff_strict_with_integer_and_tied_budgets(self):
         for n in (200, 603, 600):
