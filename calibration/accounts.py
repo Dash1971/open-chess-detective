@@ -95,11 +95,14 @@ def counts(groups):
         for b in ('all', *BANDS):
             selected = [r for r in rows if b == 'all' or r['band'] == b]
             for rule in RULES:
+                stats = rate(sum(d[rule] for d in selected), len(selected))
+                if cohort.endswith('closed'):
+                    stats['below_1pct'] = None
                 yield dict(
                     cohort=cohort,
                     band=b,
                     rule=rule,
-                    **rate(sum(d[rule] for d in selected), len(selected)),
+                    **stats,
                     gained_vs_latest=sum(d[rule] and not d['last_v2'] for d in selected),
                     lost_vs_latest=sum(d['last_v2'] and not d[rule] for d in selected),
                 )

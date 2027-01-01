@@ -39,13 +39,14 @@ def figure():
     rules = [
         ('last_v2', 'Latest game · v2'),
         ('any_v2', 'Any of five · v2'),
+        ('any_joint', 'Any of five · adjusted'),
         ('repeat', 'Two in the top 2%'),
         ('fisher', 'Fisher combined ranks'),
         ('strict', 'Two scores of 0–4'),
     ]
     for i, (rule, label) in enumerate(rules):
-        y = 249 + 48 * i
-        art += text(54, y + 6, label, 18, INK, weight=700 if i == 2 else 400)
+        y = 246 + 40 * i
+        art += text(54, y + 6, label, 18, INK, weight=700 if i == 3 else 400)
         for cohort, _, color, x in groups:
             cell = rows[cohort, rule]
             art += rect(x, y - 8, 181, 16, '#e4edeb', 4)
@@ -63,12 +64,13 @@ def figure():
     for i, (rule, label) in enumerate(
         [
             ('any_v2', 'Any v2'),
+            ('any_joint', 'Any adjusted'),
             ('repeat', 'Two in top 2%'),
             ('fisher', 'Fisher'),
             ('strict', 'Two scores of 0–4'),
         ]
     ):
-        x = 54 + 239 * i
+        x = 54 + 194 * i
         art += text(
             x,
             577,

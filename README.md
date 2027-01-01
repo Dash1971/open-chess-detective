@@ -63,12 +63,22 @@ High ratings warrant caution. **Three of 90** Chess.com performances rated
 2400–2600 reached review. In a separate historical stress test, 38 of 381
 elite tournament performances from the 1970s did too.
 
-We also matched 32 Chess.com accounts explicitly closed for fair-play
-violations to comparison accounts. The closed account scored lower in
-21 pairs. The evidence is inconclusive, and an account closure cannot
-identify the game that prompted it.
+## Can five games reveal more?
 
-[Read the external validation and matched comparison](validation/README.md)
+After a [32-pair pilot](validation/README.md), we checked **180 new
+Chess.com fair-play closures** and matched 85 complete five-game windows
+to comparison accounts. The latest v2 game reached review for **9 of 85**
+closed accounts. Looking across five jointly adjusted games raised that
+to **21 of 85**, with no alerts among the 85 comparison accounts.
+
+[![Five-game review rules on matched Chess.com accounts and labeled unassisted games](calibration/windows.svg)](calibration/README.md)
+
+The same five-game rule alerted **1.97%** of the time on a separate
+stress test using unassisted ChessFraud games. A closure cannot tell us
+which games involved help. We kept the scorer unchanged.
+
+[Read the five-game study](calibration/README.md) ·
+[See the results across six rating bands](calibration/GAMES.md)
 
 ## Six ways to look at a game
 

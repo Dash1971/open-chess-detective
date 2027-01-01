@@ -58,6 +58,11 @@ at 1+0 and 3+0. That band drew on only 12 archives. On Lichess at 5+0,
 the joint adjustment increased reviews to 2/192 (1.04%). Across individual
 rating and clock cells a single observation can exceed 1%.
 
+After scoring we checked the seven distinct Chess.com accounts flagged
+by any of the four methods. All seven showed basic or premium status.
+This [post hoc check](status.py) cannot verify unassisted play. We
+retained all seven observations.
+
 The two highest groups deserve separate attention. At 2400–2600 the
 Chess.com count fell from [3/90 in June](../validation/upper-ratings.csv)
 to 0/74 in this sample even with the original scorer. The September

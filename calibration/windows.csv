@@ -1,0 +1,5 @@
+cohort,accounts,games,first_month,last_month,bullet,blitz,rapid,median_rating,median_of_medians,v2,rating_only,site_clock,joint
+closed,102,510,2025/02,2026/12,13,47,42,1496.0,78.0,47,43,26,41
+reference,87,435,2026/09,2026/09,13,49,25,1480,88,1,1,1,0
+matched_closed,85,425,2025/02,2026/12,13,47,25,1465,78,34,30,21,29
+matched_reference,85,425,2026/09,2026/09,13,47,25,1480,88,1,1,1,0

@@ -95,7 +95,10 @@ def comparison(root):
     left, right = map(list, zip(*pairs))
     groups = {'closed': a, 'reference': b, 'matched_closed': left, 'matched_reference': right}
     save(OUT / 'accounts.csv', list(counts(groups)))
-    save(OUT / 'paired.csv', list(contrasts(pairs)))
+    paired = list(contrasts(pairs))
+    for r in paired:
+        r['two_sided_p'] = format(r['two_sided_p'], '.9g')
+    save(OUT / 'paired.csv', paired)
     detail = []
     for name, group in groups.items():
         ids = {d['group'] for d in group}
