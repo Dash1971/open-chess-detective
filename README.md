@@ -47,7 +47,28 @@ the middle half scored **77–96**. Another 107 sides had too few eligible moves
 
 These games have no assistance labels. The median was 92 at 3+2 and 5+0,
 but 84 at 15+10. The reference comes from five-minute chess. Treat longer
-games cautiously. We have no equivalent validation on Chess.com.
+games cautiously. The [external study](validation/README.md) adds fresh games from both sites.
+
+## Does the score travel across sites?
+
+We froze v2, then tested 2,372 new online performances across five time
+controls and three rating bands. **Two of 1,200 on Lichess and five of 1,172
+on Chess.com scored 0–4.** Both sites were below 1% overall. The games lack
+verified assistance labels, so these are review rates. The true false-positive
+rate remains unknown.
+
+[![Scores of 0–4 by site, time control and local rating band](validation/review-rates.svg)](validation/README.md)
+
+High ratings warrant caution. **Three of 90** Chess.com performances rated
+2400–2600 reached review. In a separate historical stress test, 38 of 381
+elite tournament performances from the 1970s did too.
+
+We also matched 32 Chess.com accounts explicitly closed for fair-play
+violations to comparison accounts. The closed account scored lower in
+21 pairs. The evidence is inconclusive, and an account closure cannot
+identify the game that prompted it.
+
+[Read the external validation and matched comparison](validation/README.md)
 
 ## Six ways to look at a game
 

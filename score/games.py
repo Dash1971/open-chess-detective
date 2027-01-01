@@ -77,5 +77,8 @@ def positions(g):
     board = chess.Board()
     for i, uci in enumerate(g['moves']):
         move = board.parse_uci(uci)
-        yield i, board, move, i >= 20 and board.legal_moves.count() > 1
+        # In external validation, replay both sides for history but only
+        # spend analysis time on the sampled color. Normal PGNs use both.
+        selected = g.get('focus', i % 2) == i % 2
+        yield i, board, move, selected and i >= 20 and board.legal_moves.count() > 1
         board.push(move)

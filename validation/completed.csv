@@ -1,0 +1,2 @@
+source,scored,v1_median,v1_100,v1_low,q1,median,q3,ceiling,low,rate,upper95_iid,below_1pct,added,removed,median_decisions
+chesscom,1168,100.0,640,2,72.0,88.0,95.0,24,5,0.004281,0.00898,True,3,0,27.0

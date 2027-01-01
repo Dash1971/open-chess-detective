@@ -1,0 +1,4 @@
+group,scored,v1_median,v1_100,v1_low,q1,median,q3,ceiling,low,rate,upper95_iid,below_1pct,added,removed,median_decisions
+closed_all,34,93.0,12,1,46.25,74.0,93.5,0,4,0.117647,0.249305,False,3,0,29.5
+closed_matched,32,93.0,12,1,48.75,74.5,94.25,0,4,0.125,0.263597,False,3,0,28.5
+comparison,32,99.5,16,0,78.75,85.0,89.25,0,0,0.0,0.089368,True,0,0,28.5
