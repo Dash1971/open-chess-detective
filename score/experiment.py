@@ -92,7 +92,7 @@ def build(data, timed):
             break
         test = p == focal
         raw[test] = prediction[test]
-        scores[test] = [scale(v, reference) for v in raw[test]]
+        scores[test] = [scale(v, reference, 'v1') for v in raw[test]]
     assert np.isfinite(raw).all() and min(scores) >= 0
     params = dict(reference=reference, center=dict(zip(design[0], center.tolist())),
                   weights=dict(zip(design[0], weights.tolist())), intercept=float(intercept))
@@ -132,7 +132,7 @@ def transfer(data, model):
     from .detective import review
     for tc in sorted({d['control'] for d in data}):
         subset = [d for d in data if d['control'] == tc]
-        results = [review(d['rows'], model) for d in subset]
+        results = [review(d['rows'], model, 'v1') for d in subset]
         for key in ('score', 'clock_score'):
             s = [r[key] for r in results if r[key] is not None]
             yield dict(control=tc, mode=key, sides=len(results), scored=len(s), median=np.median(s),

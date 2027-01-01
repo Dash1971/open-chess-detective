@@ -10,15 +10,37 @@ CHECKS = ('engine_like', 'hard_finds', 'slow', 'snap', 'variance', 'scrambles')
 MIN_MOVES = 8
 
 
-def load():
-    return json.loads(Path(__file__).with_name('v1.json').read_text())
+def load(version='v2'):
+    original = json.loads(Path(__file__).with_name('v1.json').read_text())
+    if version == 'v1':
+        return original
+    if version != 'v2':
+        raise ValueError('Unknown model version')
+    model = json.loads((Path(__file__).parent/'refinement/v2.json').read_text())
+    model['timed'] = original['timed']
+    return model
 
 
-def scale(value, reference):
+# Display anchors only. Preserve the original tail and the exact review rule.
+ANCHORS = ((0., 100.), (.25, 95.), (.50, 88.), (.75, 75.), (.90, 55.),
+           (.95, 36.), (.99, 100 * (1 - .99**10)))
+
+
+def display(rank, version='v2'):
+    if not 0 <= rank <= 1 or version not in ('v1', 'v2'):
+        raise ValueError('Unsupported rank or display version')
+    if version == 'v2' and rank < .99:
+        for (a, start), (b, end) in zip(ANCHORS, ANCHORS[1:]):
+            if rank <= b:
+                return math.floor(start + (end - start) * ((rank - a) / (b - a)) + .5)
+    return math.floor(100 * (1 - rank**10) + .5)
+
+
+def scale(value, reference, version='v2'):
     if not reference:
         raise ValueError("Empty reference")
     rank = (bisect_left(reference, value) + bisect_right(reference, value)) / (2*len(reference))
-    return math.floor(100 * (1 - rank**10) + .5)
+    return display(rank, version)
 
 
 def signal(m):
@@ -104,14 +126,46 @@ def features(rows, checks, timed):
     return x
 
 
-def review(rows, model):
+def move_features(m):
+    hit, near = float(m['hit']), float(m['loss'] <= 10)
+    gap = math.log1p(min(300, m['gap']))
+    surprise = -math.log(max(.0001, m['prob']))
+    top = max(m['alternatives'].values())
+    other = m['prob'] < top
+    return dict(hit=hit, near=near, runner=float(m['san'] == m['runner']),
+                loss=math.log1p(min(300, m['loss'])), gap=gap, lead=gap*hit,
+                rare=-math.log(max(.0001, m['best_prob'])), surprise=surprise,
+                top=top, exact=surprise*hit, close=surprise*near,
+                decisive=surprise*hit*gap, favorite=top*surprise*hit,
+                unexpected=hit*other, alternative=near*other)
+
+
+def move_log_ratio(m, params):
+    vector = move_features(m)
+    return params['intercept'] + sum((v - params['center'][k])*params['weights'][k]
+                                     for k, v in vector.items())
+
+
+def review(rows, model, version=None):
+    version = version or model['version']
+    learned = model['version'] == 'v2'
     checks = evidence(rows)
-    items = [dict(r, score=scale(signal(r), model['move_reference'])) for r in rows]
+    values = [move_log_ratio(r, model['single']) if learned else signal(r) for r in rows]
+    items = [dict(r, score=scale(v, model['move_reference'], version))
+             for r, v in zip(rows, values, strict=True)]
     result = dict(decisions=len(rows), timed=sum(bool(r.get('time')) for r in rows),
                   checks=checks, moves=items, score=None, clock_score=None, mode='insufficient')
     if len(rows) < MIN_MOVES:
         return result
-    for timed in (False, True):
+    if learned:
+        # The arithmetic mean accounts for the number of opportunities.
+        ratios = [math.exp(max(-6., min(6., v))) for v in values]
+        risk = math.log(fmean(ratios))
+        result['score'] = scale(risk, model['single']['reference'], version)
+        result['terms'] = {str(r['ply']): x / len(rows) for r, x in zip(rows, ratios, strict=True)}
+        order = sorted(range(len(rows)), key=values.__getitem__, reverse=True)
+        result['review_plies'] = [rows[i]['ply'] for i in order[:3]]
+    for timed in ((True,) if learned else (False, True)):
         if timed and result['timed'] != len(rows):
             continue
         params = model['timed' if timed else 'moves']
@@ -119,7 +173,7 @@ def review(rows, model):
         terms = {k: (v - params['center'][k])*params['weights'][k] for k, v in vector.items()}
         risk = params['intercept'] + sum(terms.values())
         prefix = 'clock_' if timed else ''
-        result[prefix + 'score'] = scale(risk, params['reference'])
+        result[prefix + 'score'] = scale(risk, params['reference'], version)
         result[prefix + 'terms'] = terms
     result['mode'] = 'moves'
     return result

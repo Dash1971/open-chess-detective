@@ -12,6 +12,8 @@ import chess.pgn
 
 HERE = Path(__file__).parent
 SCORE = HERE.parent/'score'
+sys.path.insert(0, str(HERE.resolve().parent))
+from score.detective import display
 INK = '#193c4e'
 TEAL = '#097467'
 COPPER = '#a74b23'
@@ -62,7 +64,7 @@ def cover(game):
     for j,row in enumerate(a['moves']):
         h=5+(100-row['score'])*.50
         s+=rect(390+j*13.3,454-h,9,h,'#ffbd78' if row==m else '#6cc9b0',2)
-    return svg(960,484,s,'White scored 59 and Black 99. The selected pawn move was unusual, while its timing was ordinary.')
+    return svg(960,484,s,f"White scored {a['score']} and Black {b['score']}. The selected pawn move was unusual, while its timing was ordinary.")
 
 
 def chart():
@@ -84,16 +86,60 @@ def chart():
     return svg(920,440,s,'Incidence of the six checks in 603 unassisted and 407 assisted performances.')
 
 
+def distribution():
+    """Use actual counts, preserving 100 as its own category."""
+    path = SCORE/'refinement/histogram.csv'
+    bins = [(0,4), (5,49), (50,74), (75,89), (90,94), (95,99), (100,100)]
+    with path.open() as f:
+        values = {(r['version'], int(r['score'])): int(r['sides'])
+                  for r in csv.DictReader(f) if r['group'] == 'lichess_all'}
+    totals = [[sum(values[v, i] for i in range(a,b+1)) for a,b in bins] for v in ('v1','v2')]
+    assert sum(totals[0]) == sum(totals[1]) == 469
+    s = rect(0,0,920,374,'#f0f5f2',18)
+    s += text(30,44,'Where the same 469 scores landed',32,serif=True)
+    s += text(30,76,'Lichess  /  288 games across three time controls',18,'#476371')
+    for x, name, color in [(654,'Original','#976145'), (779,'Updated',TEAL)]:
+        s += rect(x,33,13,13,color,3) + text(x+21,46,name,17,color,weight=600)
+    s += rect(26,313,868,1,'#b1cbc1')
+    unit = 185 / max(map(max, totals))
+    for i,(a,b) in enumerate(bins):
+        x = 88 + i*124
+        s += text(x,347,str(a) if a==b else f'{a}–{b}',18,INK,'middle',700)
+        for j,color in enumerate(('#976145',TEAL)):
+            mid = x-21+j*42
+            n = totals[j][i]
+            h = n*unit
+            s += rect(mid-18,313-h,36,h,color,3)
+            s += text(mid,303-h,n,17,color,'middle',700)
+    caption = (f'The same 469 Lichess sides produced {totals[0][-1]} scores of 100 on the '
+               f'original scale and {totals[1][-1]} on the updated scale.')
+    return svg(920,374,s,caption)
+
+
 def main():
     sample=json.loads(Path(sys.argv[1]).read_text())
     hero, plot = cover(sample), chart()
     (HERE/'example.svg').write_text(hero)
     (HERE/'checks.svg').write_text(plot)
+    spread = distribution()
+    (HERE/'distribution.svg').write_text(spread)
     html=(HERE/'template.html').read_text()
     pages=(HERE/'pages.html').read_text().replace('@@CHECKS@@',plot)
+    pages=pages.replace('@@DISTRIBUTION@@',spread)
+    with (SCORE/'refinement/distribution.csv').open() as f:
+        data = {(r['group'],r['version']): r for r in csv.DictReader(f)}
+    controls = ''
+    for name, code in [('3+2','180+2'), ('5+0','300+0'), ('15+10','900+10')]:
+        before, after = (data['lichess_'+code, v] for v in ('v1','v2'))
+        cells = [name, after['scored'], before['ceiling'], after['ceiling'], after['low']]
+        controls += '<tr>'+''.join(f'<td>{c}</td>' for c in cells)+'</tr>'
+    pages=pages.replace('@@CONTROLS@@',controls)
     pieces={c:chess.svg.PIECES[c] for c in 'KQRBNPkqrbnp'}
     html=html.replace('@@PAGES@@',pages).replace('@@SCRIPT@@',(HERE/'viewer.js').read_text())
     html=html.replace('@@GAME@@',json.dumps(sample,separators=(',',':'))).replace('@@PIECES@@',json.dumps(pieces))
+    # Use the actual Python lookup so the educational slider and CLI agree.
+    lookup = [(display(i/1000,'v1'), display(i/1000)) for i in range(1001)]
+    html=html.replace('@@LOOKUP@@', json.dumps(lookup, separators=(',',':')))
     (HERE/'review.html').write_text(html)
 
 

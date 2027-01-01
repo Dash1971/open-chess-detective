@@ -43,8 +43,23 @@ function selectSide(color,index){
   button.onclick=()=>selectSide(c);$('players').append(button);
  }
  const ms=d.moves;
- $('example').textContent=(game===sample?'Example · Lichess':'Local review')+' · '+(game.base?game.base/60+'+'+game.increment:'unknown clock')+(game.outside_study_control?' · outside 5+0 study':'');
- $('context').textContent=(d.score===null?'Fewer than eight decisions. This side stays unscored.':d.timed!==d.decisions?'Missing or incomplete clocks. Only move evidence affects the overall score.':'The headline score uses moves. Clocks add context. The separate experimental model with clocks scored this side '+Number(d.clock_score)+'/100.')+' Higher means more typical. Neither score is a probability of honesty.';
+ const picks=$('picks');
+ picks.replaceChildren();
+ if(game.version==='v2'&&Array.isArray(d.review_plies)){
+  const title=document.createElement('span');
+  title.textContent='Three moves to replay';
+  picks.append(title);
+  for(const ply of d.review_plies.slice(0,3)){
+   const i=ms.findIndex(m=>m.ply===ply);
+   if(i<0)continue;
+   const b=document.createElement('button');
+   b.textContent=label(ms[i]);b.onclick=()=>show(i);picks.append(b);
+  }
+ }
+ $('example').textContent=(game===sample?'Example · Lichess':'Local review')+' · '+(game.base?game.base/60+'+'+game.increment:'unknown clock')+' · '+(game.version==='v1'?'Original scale v1':'Scale v2')+(game.outside_study_control?' · outside 5+0 study':'');
+ $('context').textContent=(d.score===null?'Fewer than eight decisions. This side stays unscored.':d.timed!==d.decisions?'Missing or incomplete clocks. Only move evidence affects the overall score.':'The headline score uses moves. Clocks add context. The earlier experimental clock model scored this side '+Number(d.clock_score)+'/100.')+' Higher means more typical. Neither score is a probability of honesty.';
+ if(game.version==='v2'&&d.review_plies?.length)$('context').textContent+=' The replay list always shows three moves, even in an ordinary game.';
+ if(game.version==='v1')$('context').textContent+=' This file retains its original v1 scores. The study below uses v2.';
  $('checktitle').textContent=names[side]+' · '+d.decisions+' reviewed decisions, '+d.timed+' with clocks.';
  $('list').innerHTML='';
  for(const [key,[title,desc]] of Object.entries(checks)){
@@ -69,7 +84,8 @@ function selectSide(color,index){
  $('seek').max=Math.max(0,ms.length-1);
  for(const id of ['seek','previous','next'])$(id).disabled=ms.length<2;
  const unusual=ms.reduce((best,m,i)=>m.score<ms[best].score?i:best,0);
- show(index??unusual);
+  const firstPick=ms.findIndex(m=>m.ply===d.review_plies?.[0]);
+ show(index??(firstPick<0?unusual:firstPick));
 }
 function showCheck(key){
  const div=$('events');div.replaceChildren();
@@ -114,7 +130,7 @@ $('open').onchange=async e=>{
  try{
   if(f.size>8000000)throw Error();
   const d=JSON.parse(await f.text());
-  if(d.version!=='v1'||!Array.isArray(d.ratings))throw Error();
+  if(!['v1','v2'].includes(d.version)||!Array.isArray(d.ratings))throw Error();
   for(const c of Object.keys(names)){
    const s=d[c];
    if(!Array.isArray(s.moves)||s.moves.length!==s.decisions||!Number.isInteger(s.timed)||!(s.score===null||Number.isInteger(s.score)))throw Error();
@@ -122,7 +138,15 @@ $('open').onchange=async e=>{
    for(const m of s.moves)if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(m.uci)||!Number.isInteger(m.score)||typeof m.fen!=='string'||!m.alternatives)throw Error();
   }
   game=d;selectSide('white');$('status').textContent='';
- }catch{game=sample;selectSide('white');$('status').textContent='Choose a v1 review JSON file created by score.review.'}
+ }catch{game=sample;selectSide('white');$('status').textContent='Choose a v1 or v2 review JSON file created by score.review.'}
  e.target.value='';
 };
 selectSide('white');
+
+function compareScales(){
+ const i=Number($('rank').value), [before,after]=scales[i];
+ $('readout').innerHTML='<span>Evidence percentile · '+(i/10).toFixed(1)+'</span><span>Original · '+before+'</span><strong>Updated · '+after+'</strong>';
+ $('rank').setAttribute('aria-valuetext',(i/10).toFixed(1)+' percentile');
+}
+$('rank').oninput=compareScales;
+compareScales();

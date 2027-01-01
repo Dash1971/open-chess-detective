@@ -7,7 +7,7 @@ from score.games import clocks, import_game
 
 
 def decision(ply=21, p=.04, sec=3., left=50., **kw):
-    return dict(dict(ply=ply, hit=True, loss=0, gap=120, prob=p, best_prob=p,
+    return dict(dict(ply=ply, san='e4', runner='d4', alternatives={'e4': p}, hit=True, loss=0, gap=120, prob=p, best_prob=p,
                      time=dict(left=left, seconds=sec, p10=1., p90=10., p99=20., expected_log=1.)), **kw)
 
 
@@ -15,7 +15,7 @@ class ScoreTests(unittest.TestCase):
     def test_score_direction_ties_endpoints(self):
         ref = [1, 2, 2, 4]
         self.assertEqual([scale(x, ref) for x in (0, 5)], [100, 0])
-        self.assertEqual(scale(4, ref), round(100*(1-.875**10)))
+        self.assertEqual(scale(4, ref, 'v1'), round(100*(1-.875**10)))
         self.assertEqual(scale(2, ref), scale(2.5, [1, 2, 3, 4]))
         self.assertLess(signal(decision(hit=False, loss=100)), signal(decision()))
 

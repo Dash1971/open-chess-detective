@@ -1,4 +1,9 @@
-# Score v1 · review a game locally
+# Score v2 · review a game locally
+
+The [v2 scale and selective detection study](refinement/README.md) use the
+[frozen Single detector](refinement/v2.json). The JSON identifies display version `v2`
+and model version `v2`. The viewer also opens original v1 files with their
+original numbers.
 
 The command reads a standard game from PGN and writes JSON for the [interactive
 reader](../study/review.html). Open the downloaded HTML file in a browser,
@@ -37,9 +42,13 @@ The JSON includes the version, ratings, time control and a separate object
 for each color. The score is null below eight eligible moves. Plies start at 1.
 Each finding links to one or more plies. Each reviewed decision includes the
 pre-move FEN, played and preferred moves, alternatives, loss and timing range.
-The `terms` map gives signed contributions to the raw evidence value before
-the rank transformation. Positive terms push the score down. Contributions
-are correlated and should not be interpreted as independent probabilities.
+For a scored side, `review_plies` lists the three highest raw move values,
+breaking ties chronologically. The `terms` map gives each ply's clipped
+likelihood ratio divided by the number of eligible decisions. Take the
+natural log of their sum to recover the raw game value. The separate
+`clock_score` uses the original timed model with the updated scale, and
+`clock_terms` contains its signed feature contributions. Neither output
+estimates the probability of cheating.
 
 ## Rebuild the research
 
@@ -54,10 +63,13 @@ curl -fsSL https://raw.githubusercontent.com/Dash1971/open-human-timing/a46bbb13
 python -m score.engine "$T" stockfish
 python -m score.policy "$T" mps
 python -m score.experiment "$T" "$T/v1"
+python -m score.refinement.study "$T" "$T/refinement"
 python -m unittest -v
 ```
 
-Compare the five CSVs and v1.json in the output folder with this directory.
+The score.experiment command reproduces the original v1 study. Compare its
+five CSVs and v1.json with this directory. See [v2 reproduction](refinement/README.md#reproduce)
+for the new display and detector comparison.
 Inference backends and Stockfish binaries can affect close rankings. The
 original two studies used the supplied ChessFraud engine lines. They remain
 separate experiments. The executable score instead uses a fresh engine search
@@ -90,6 +102,19 @@ deterministic Tempo draws balanced across five styles. These are marginal
 position forecasts. The middle 80% shown on the board uses the 10th and 90th
 percentiles. The slow check uses the more extreme 99th percentile.
 
+### Current score
+
+The [v2 study](refinement/README.md) describes the selected Single model
+and its alternatives. A logistic model combines Stockfish agreement, the
+gap between lines, Maia probabilities and related features. Subtract the
+training log odds, then rank each move against unassisted reference moves.
+For the side score, clip each log ratio to ±6, exponentiate, average over
+eligible decisions and take the natural log. Compare with held-out negative
+side values. The six checks remain available for explanation. They have no
+fixed point deductions. No time input enters the headline model.
+
+### Original score and clock comparison
+
 For each move take −ln(max(Maia probability, 0.0001)). Multiply by one for
 the best move, one half for an alternative losing at most 10 cp, and zero
 otherwise. Rank this strength-weighted surprise against eligible moves from
@@ -107,22 +132,23 @@ not subtract fixed points. A move can trigger several checks.
 
 ## What the numbers mean
 
-For each raw value let q be the proportion of reference values below it, with
-half weight for ties. Round 100 × (1 − q¹⁰) to the nearest integer. This is
-the chance in percent that at least one of ten independent reference draws
-would meet or exceed that evidence level, with ties randomized. Ten is a
-display choice that keeps ordinary performances toward the high end. At
-the 90th percentile the score is 65. At the 99th percentile it is 10.
-A display of 100 can result from rounding. The number cannot establish intent.
+For each raw evidence value let q be the proportion of reference values
+below it, with half weight for ties. A higher rank indicates more unusual
+play. On the updated [display scale](refinement/README.md#what-changed-on-the-scale)
+the median maps to 88, the 90th percentile to 55 and the 99th to 10.
+At and above the 99th percentile, we keep the original v1 formula
+100 × (1 − q¹⁰). Round once to a whole number. A 100 can result from
+rounding, and the number cannot establish intent.
 
 Evaluate 49 outer player holdouts, excluding both sides of all games involving
 the held player. Within each training pool, repeat that exclusion for five
 groups to obtain reference values from out-of-fold negative game sides.
 Refit on the outer training pool, score the held player using that reference
 and repeat. No held player's labels enter the fit or reference for that test.
-The frozen file for new PGNs uses all 1,010 sides for fitting and the resulting
-five-fold reference. Its move reference uses all eligible negative-side moves.
-The reported move AUC evaluates the raw, fixed move signal against move labels.
+For new PGNs the selected detector uses the eligible training moves from
+the full sample and a five-fold game reference. Its move reference uses
+all eligible negative-side moves.
+The original move AUC evaluates the raw, fixed move signal against move labels.
 The check table reports descriptive co-occurrence, not causal attribution.
 
 The [plan](PLAN.md) sets a low tail of 0–4. Its observed frequency depends

@@ -60,7 +60,7 @@ def combine(game, engine, policy, timer):
 
 def report(game, rows, model):
     tc = (game['base'], game['inc'])
-    return dict(version=model['version'], base=tc[0], increment=tc[1],
+    return dict(version='v2', model_version=model['version'], base=tc[0], increment=tc[1],
                 outside_study_control=tc != (300, 0), ratings=game['ratings'],
                 **{k:review(rows[k], model) for k in COLORS})
 

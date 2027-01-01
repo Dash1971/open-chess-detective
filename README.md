@@ -9,7 +9,7 @@ you the probability that someone played honestly.
 [Download the interactive review](https://github.com/Dash1971/open-chess-detective/raw/refs/heads/main/study/review.html) ·
 [Analyze a PGN](score/README.md) · [AGPL-3.0-only](LICENSE)
 
-[![White scored 59 and Black 99. On move 41, White played d5 in 3.36 seconds, well inside the forecast.](study/example.svg)](study/review.pdf)
+[![White scored 28 and Black 83. On move 41, White played d5 in 3.36 seconds, well inside the forecast.](study/example.svg)](study/review.pdf)
 
 ### Would you have played 41. d5?
 
@@ -20,15 +20,34 @@ but Maia gave it just **0.4%**. The clock tells a quieter story. White spent
 forecast range of 1.11 to 9.55 seconds.
 
 That single move scored **0** after rounding. White's whole game scored
-**59** across 40 decisions. The game score considers patterns across moves,
-including short stretches of unusually strong play. It never treats one
-surprise as proof. This [Lichess game](study/example.pgn) has no assistance label.
+**28** across 40 decisions. The model weighs the evidence for every move
+and suggests three to replay. In this game, **41. d5**, **20. Bg5** and
+**24. Kg2** stood out most. This [Lichess game](study/example.pgn) has no assistance label.
 
 **Try it offline.** Save [review.html](study/review.html) with GitHub's
 download button and open it in a browser. Switch players, select a tall bar
 or follow a finding back to the board. The example is built in. To review
 your own game, run the [local scorer](score/README.md) and open its JSON file
 in the same viewer.
+
+## More room below 100
+
+The original display rounded the first 59% of reference ranks to 100.
+The new scale gives the middle performance **88** and the 90th percentile of
+unusual evidence **55**. For the same rank, the highest 1% of evidence keeps
+its original score. The slider in the interactive study lets you try both scales.
+
+[![On 469 Lichess performances, 321 scores of 100 fell to 18 after updating the scale and detector.](study/distribution.svg)](score/refinement/README.md)
+
+We separated the display change from the new detector on **288 Lichess games**.
+Across the same 469 scored sides, the original system gave **321** scores of 100.
+Changing the scale alone reduced that count to **12** without changing which
+sides scored 0–4. With the new move detector as well, **18** scored 100 and
+the middle half scored **77–96**. Another 107 sides had too few eligible moves.
+
+These games have no assistance labels. The median was 92 at 3+2 and 5+0,
+but 84 at 15+10. The reference comes from five-minute chess. Treat longer
+games cautiously. We have no equivalent validation on Chess.com.
 
 ## Six ways to look at a game
 
@@ -53,52 +72,61 @@ performances also included one. An ordinary engine-like move was much more
 common, appearing in 175 of 603 unassisted performances.
 
 **Clocks add context.** The four timing checks stay visible when the PGN
-has usable clocks. We also tested a version that includes them in the score.
-After comparing the results below, we chose the moves-only score for display
-and kept the clock model as a separate experiment.
+has usable clocks. Adding timing to the new detector reduced the number
+of assisted performances found from 61 to 20 while saving one false alarm.
+We kept the main score independent of clock coverage.
 
-## How well did the score work?
+## What improved in v2?
 
 We evaluated both sides of 505 controlled 5+0 games from
 [ChessFraud](https://huggingface.co/datasets/artemlepin/chess-fraud).
 For each of 49 players, we withheld every game involving that person from
-both training and calibration. We set the lowest band at **0–4** in the
-[study plan](score/PLAN.md) before running this comparison.
+both training and calibration. We kept the [planned](score/refinement/PLAN.md)
+review band at **0–4** throughout.
 
-| Model | Score ROC AUC | Assisted sides scoring 0–4 | Unassisted sides scoring 0–4 |
-|---|---:|---:|---:|
-| Stockfish + Maia3 | 0.835 | **34 / 407** | 3 / 603 |
-| Add clocks + Tempo | 0.836 | 18 / 407 | 3 / 603 |
+The new model learns from individual moves labeled assisted. It asks how much
+better a single consultation could explain the moves, averaging the evidence
+over all the moments when it could have happened. We also tested an alternative
+that assumes a small chance of assistance on every turn.
 
-The models ranked games similarly overall, but the difference mattered at
-the bottom of the scale. The headline score caught **8.4%** of assisted
-performances at an observed **0.50%** false-positive rate. Even assuming
-independent observations, the one-sided 95% upper bound is **1.28%**.
-Players repeat, and these results cannot guarantee a rate below 1%.
+| Detector | 1–3 moves | 4–10 moves | 11+ moves | Total found | False alarms |
+|---|---:|---:|---:|---:|---:|
+| Original | 0 / 29 | 2 / 79 | 32 / 299 | 34 / 407 | 3 / 603 |
+| **Single consultation · v2** | **0 / 29** | **4 / 79** | **57 / 299** | **61 / 407** | **4 / 603** |
+| Repeated opportunities | 0 / 29 | 0 / 79 | 70 / 299 | 70 / 407 | 2 / 603 |
 
-### Selective assistance is still the hardest case
+We chose **Single** because it was the only candidate to improve detection
+of 1–10 cases and overall detection in both the full and disputed-label
+sensitivity tests while staying below 1% observed false positives. Most
+of the gain came from frequent assistance. Just two players account for
+all four selective detections. The difference of two cases is uncertain.
 
-| Moves labeled assisted in a performance | Found in the lowest band | Missed |
-|---|---:|---:|
-| 1–3 | 0 / 29 | 29 |
-| 4–10 | 2 / 79 | 77 |
-| 11 or more | 32 / 299 | 267 |
+**Four false alarms in 603 unassisted performances is 0.66%.** The one-sided
+95% upper bound is 1.51% even assuming independent observations. Players
+repeat, and we compared several models on these games. We cannot guarantee
+a rate below 1% in everyday play.
 
-A high score cannot rule out assistance. **101 of 407** assisted performances
-scored 90 or higher. The scale also compresses ordinary games. In an unlabeled
-sample of 288 Lichess games across 3+2, 5+0 and 15+10, 321 of 469 scored sides
-received exactly 100. Another 107 had fewer than eight eligible decisions and
-remained unscored. We have no equivalent validation on Chess.com.
+### A shortlist is useful even when the score misses
 
-The next research priority is an independent set of games with known,
-infrequent assistance and enough unassisted players to measure rare false
-alarms. Treat this prototype as a way to explore positions. **Never use it
-to accuse or sanction a player.**
+Among the 29 sides with only one to three labeled moves, the three replay
+suggestions included a labeled move **16 times**, up from 13. No detector
+placed any of those sides in the lowest band. Across all 108 selective cases,
+the shortlist included a labeled move **84 times**, up from 80.
+
+This comparison starts with games already known to contain assistance.
+Every scored side gets three suggestions, including completely ordinary
+performances. A high score also cannot rule help out. **27 assisted sides
+scored at least 90**. Use the board to study a game. Never use these scores
+to accuse or sanction a player.
+
+The next test needs independent games with known, infrequent assistance
+and enough unassisted players to measure rare false alarms.
 
 ## Explore the research
 
+- [Updated scale and selective assistance study](score/refinement/README.md) · [Detection counts](score/refinement/detection.csv) · [Finding moves](score/refinement/location.csv)
 - [How the scale works, exact thresholds and reproduction instructions](score/README.md)
-- [Frozen model](score/v1.json) · [Detection](score/results.csv) · [Score bands](score/bands.csv) · [Checks](score/checks.csv) · [Move signal](score/moves.csv) · [Lichess](score/transfer.csv)
+- [Frozen v2 model](score/refinement/v2.json) · [Original model](score/v1.json) · [Original detection](score/results.csv) · [Score bands](score/bands.csv) · [Checks](score/checks.csv) · [Move signal](score/moves.csv) · [Lichess](score/transfer.csv)
 - [First study · five approaches](EARLIER.md) — adding Maia3 to Stockfish raised detections from 30 to 59 at six retrospective false alarms.
 - [Second study · selective assistance](SELECTIVE.md) — testing changes in play, personal history and training on lighter assistance.
 - [Study files and artwork](study/README.md) · [Data and model credits](REPRODUCE.md#sources-and-rights)

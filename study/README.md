@@ -1,10 +1,12 @@
 # How human was that move?
 
-[Read the four-page PDF](review.pdf) or save the [single-file viewer](review.html)
+[Read the five-page PDF](review.pdf) or save the [single-file viewer](review.html)
 and open it locally. The first two sections follow the selected game. The
-last two contain the fixed research results. Select a player and use the
+last three contain the fixed research results. Select a player and use the
 timeline, arrow buttons or a finding to inspect the board before each move.
-The taller the bar, the more unusual the strength of the move.
+The taller the bar, the more unusual the strength of the move. Drag the scale
+slider in the fourth section to see how the same evidence translates to
+original and updated scores. Imported v1 files keep their original scores.
 
 **Open review JSON** reads the output of the [PGN scorer](../score/README.md).
 The HTML needs no server or network connection. A review contains game
@@ -20,7 +22,8 @@ python -m score.review study/example.pgn "$T" --device mps > "$T/review.json"
 python study/illustrate.py "$T/review.json"
 ```
 
-The script reads [check counts](../score/checks.csv) and combines the example,
+The script reads [check counts](../score/checks.csv), [score distributions](../score/refinement/distribution.csv)
+and the [histogram](../score/refinement/histogram.csv) and combines the example,
 board artwork, [template](template.html), [research pages](pages.html) and
 [viewer](viewer.js) into review.html. The opening illustration describes this
 specific game. For other games, use the viewer's file picker. To reproduce
